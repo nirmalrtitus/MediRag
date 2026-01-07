@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MediRAG – Explainable Disease Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        function toggleForms() {
+            let disease = document.getElementById("disease").value;
+            document.getElementById("ckd-form").style.display =
+                disease === "ckd" ? "block" : "none";
+            document.getElementById("anemia-form").style.display =
+                disease === "anemia" ? "block" : "none";
+        }
+
+        function toggleFormsFromResult() {
+            {% if result %}
+            let predictedDisease =
+                "{{ 'ckd' if result.prediction in ['CKD', 'Not CKD'] else 'anemia' }}";
+            document.getElementById("disease").value = predictedDisease;
+            {% endif %}
+            toggleForms();
+        }
+    </script>
+</head>
+
+<body onload="toggleFormsFromResult()">
+
+    <div class="container">
+        <h1>MediRAG</h1>
+        <p class="subtitle">Explainable AI for Disease Risk Prediction</p>
+
+        <!-- Disease Selection -->
+        <label class="label">Select Disease</label>
+        <select id="disease" name="disease" onchange="toggleForms()" class="select">
+            <option value="ckd">Chronic Kidney Disease</option>
+            <option value="anemia">Anemia</option>
+        </select>
+
+        <!-- ================= CKD FORM ================= -->
+        <form method="post" id="ckd-form">
+            <input type="hidden" name="disease" value="ckd">
+
+            <h3>CKD Parameters</h3>
+
+            <div class="grid">
+                <input name="age" type="number" placeholder="Age" required>
+                <input name="bp" type="number" placeholder="Blood Pressure" required>
+                <input name="sg" type="number" step="0.001" placeholder="Specific Gravity" required>
+                <input name="al" type="number" placeholder="Albumin" required>
+                <input name="su" type="number" placeholder="Sugar" required>
+                <input name="bgr" type="number" placeholder="Blood Glucose" required>
+                <input name="bu" type="number" placeholder="Blood Urea" required>
+                <input name="sc" type="number" step="0.01" placeholder="Serum Creatinine" required>
+                <input name="sod" type="number" placeholder="Sodium" required>
+                <input name="pot" type="number" step="0.1" placeholder="Potassium" required>
+                <input name="hemo" type="number" step="0.1" placeholder="Hemoglobin" required>
+                <input name="pcv" type="number" placeholder="PCV" required>
+                <input name="wc" type="number" placeholder="WBC Count" required>
+                <input name="rc" type="number" step="0.1" placeholder="RBC Count" required>
+            </div>
+
+            <h4>Clinical Conditions</h4>
+
+            <div class="grid">
+                <select name="rbc">
+                    <option value="1">RBC Normal</option>
+                    <option value="0">RBC Abnormal</option>
+                </select>
+                <select name="pc">
+                    <option value="1">Pus Cell Normal</option>
+                    <option value="0">Pus Cell Abnormal</option>
+                </select>
+                <select name="pcc">
+                    <option value="0">No Pus Cell Clumps</option>
+                    <option value="1">Pus Cell Clumps</option>
+                </select>
+                <select name="ba">
+                    <option value="0">No Bacteria</option>
+                    <option value="1">Bacteria Present</option>
+                </select>
+                <select name="htn">
+                    <option value="0">No Hypertension</option>
+                    <option value="1">Hypertension</option>
+                </select>
+                <select name="dm">
+                    <option value="0">No Diabetes</option>
+                    <option value="1">Diabetes</option>
+                </select>
+                <select name="cad">
+                    <option value="0">No CAD</option>
+                    <option value="1">CAD</option>
+                </select>
+                <select name="appet">
+                    <option value="1">Good Appetite</option>
+                    <option value="0">Poor Appetite</option>
+                </select>
+                <select name="pe">
+                    <option value="0">No Pedal Edema</option>
+                    <option value="1">Pedal Edema</option>
+                </select>
+                <select name="ane">
+                    <option value="0">No Anemia</option>
+                    <option value="1">Anemia</option>
+                </select>
+            </div>
+
+            <button type="submit">Predict CKD</button>
+        </form>
+
+        <!-- ================= ANEMIA FORM ================= -->
+        <form method="post" id="anemia-form">
+            <input type="hidden" name="disease" value="anemia">
+
+            <h3>Anemia Parameters</h3>
+
+            <div class="grid">
+                <select name="gender">
+                    <option value="0">Male</option>
+                    <option value="1">Female</option>
+                </select>
+                <input name="hemoglobin" type="number" step="0.1" placeholder="Hemoglobin" required>
+                <input name="mch" type="number" step="0.1" placeholder="MCH" required>
+                <input name="mchc" type="number" step="0.1" placeholder="MCHC" required>
+                <input name="mcv" type="number" step="0.1" placeholder="MCV" required>
+            </div>
+
+            <button type="submit">Predict Anemia</button>
+        </form>
+
+        <!-- ================= RESULT ================= -->
+        {% if result %}
+        <div class="result">
+            <h2>Prediction: {{ result.prediction }}</h2>
+            <pre>{{ explanation }}</pre>
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+
+</html>

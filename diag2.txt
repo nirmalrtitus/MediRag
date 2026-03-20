@@ -1,0 +1,41 @@
+DATA DISTRIBUTION
+Total rows: 10000
+HTN=1: 3619, HTN=0: 6381
+SYSTOLIC BP - HTN=1 patients
+  min=134.0
+  max=200.0
+  mean=190.6
+  median=195.0
+SYSTOLIC BP - HTN=0 patients
+  min=111.0
+  max=200.0
+  mean=168.5
+  median=169.0
+TEST with user values
+  P(Low)=0.7844 P(High)=0.2156
+  Verdict: LOW RISK
+SWEEP SYSTOLIC BP
+  sbp=120: P(HTN)=0.2154 -> low
+  sbp=130: P(HTN)=0.2154 -> low
+  sbp=140: P(HTN)=0.2154 -> low
+  sbp=150: P(HTN)=0.2156 -> low
+  sbp=160: P(HTN)=0.2212 -> low
+  sbp=170: P(HTN)=0.2397 -> low
+  sbp=180: P(HTN)=0.2874 -> low
+  sbp=190: P(HTN)=0.3784 -> low
+  sbp=200: P(HTN)=0.3774 -> low
+  sbp=220: P(HTN)=0.3774 -> low
+  sbp=240: P(HTN)=0.3774 -> low
+MEDIAN OF HTN=1 PATIENTS
+  P(HTN)=0.9225
+  systolic_bp=195.00
+  diastolic_bp=120.00
+  crp=4.09
+  bmi=31.21
+  age=55.00
+MODEL PERFORMANCE on training data
+  AUC=0.9873
+  Accuracy=0.9477
+  Predicted HTN=1: 3706, Actual HTN=1: 3619
+MIN P(HTN) in actual HTN=1 patients
+  min=0.0478, max=0.9825, mean=0.8019

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediRAG — Disease Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #0a84ff;
+            --blue-dark: #0055cc;
+            --navy: #040f2e;
+            --glass: rgba(255, 255, 255, 0.07);
+            --glass-b: rgba(255, 255, 255, 0.14);
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #e8eaf6;
+            --muted: rgba(232, 234, 246, 0.55);
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --radius: 14px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at 20% 10%, #0d2b6b 0%, #040f2e 55%, #071428 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* ── TOP NAV ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            background: rgba(4, 15, 46, 0.7);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--blue);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9em;
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            text-align: center;
+            padding: 48px 20px 32px;
+        }
+
+        .page-header h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .page-header h1 span {
+            color: var(--blue);
+        }
+
+        .page-header p {
+            color: var(--muted);
+            margin-top: 10px;
+            font-size: 1em;
+        }
+
+        /* ── UPLOAD BAR ── */
+        .upload-bar {
+            max-width: 900px;
+            margin: 0 auto 36px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .upload-bar label {
+            font-weight: 600;
+            font-size: 0.95em;
+            white-space: nowrap;
+        }
+
+        .upload-bar input[type="file"] {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 14px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+
+        .upload-bar input[type="file"]::-webkit-file-upload-button {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .extract-btn {
+            padding: 10px 22px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .extract-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(10, 132, 255, 0.4);
+        }
+
+        /* ── MAIN FORM ── */
+        form {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(14px);
+            transition: border-color 0.3s;
+        }
+
+        .section-card:hover {
+            border-color: rgba(10, 132, 255, 0.35);
+        }
+
+        .section-card h3 {
+            color: var(--blue);
+            font-size: 0.95em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-card h3::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(10, 132, 255, 0.4), transparent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.78em;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95em;
+            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+            -webkit-appearance: none;
+        }
+
+        .form-group select option {
+            background: #0d1f4e;
+            color: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--blue);
+            background: rgba(10, 132, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* ── SUBMIT ── */
+        .submit-wrap {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            padding: 16px 60px;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(10, 132, 255, 0.45);
+            transition: transform 0.3s, box-shadow 0.3s;
+            letter-spacing: 0.3px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 40px rgba(10, 132, 255, 0.55);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-indicator {
+            display: none;
+            margin-top: 18px;
+            color: var(--blue);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .loading-indicator .dots::after {
+            content: '';
+            animation: dots 1.2s steps(3, end) infinite;
+        }
+
+        @keyframes dots {
+            0% {
+                content: ''
+            }
+
+            33% {
+                content: '.'
+            }
+
+            66% {
+                content: '..'
+            }
+
+            100% {
+                content: '...'
+            }
+        }
+
+        /* ── PULSE ORBS (bg decoration) ── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 400px;
+            height: 400px;
+            background: #0a84ff;
+            top: -80px;
+            left: -100px;
+        }
+
+        .orb2 {
+            width: 300px;
+            height: 300px;
+            background: #7048e8;
+            bottom: 100px;
+            right: -80px;
+        }
+
+        @media(max-width:600px) {
+            nav {
+                padding: 14px 20px;
+            }
+
+            .upload-bar {
+                padding: 16px 18px;
+            }
+
+            .section-card {
+                padding: 20px 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">Medi<span>RAG</span></div>
+        <a href="/" class="back-btn">← Back to Home</a>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1>🏥 <span>Disease Prediction</span></h1>
+        <p>Enter patient clinical values or upload a medical report to begin analysis</p>
+    </div>
+
+    <!-- UPLOAD BAR -->
+    <div class="upload-bar">
+        <label>📄 Upload Report</label>
+        <input type="file" id="reportFile" accept=".pdf,.txt,.csv">
+        <button type="button" class="extract-btn" onclick="uploadReport()">⚡ Extract Values</button>
+    </div>
+
+    <!-- PREDICTION FORM -->
+    <form id="predictionForm">
+
+        <!-- Basic Info -->
+        <div class="section-card">
+            <h3>🧑 Basic Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="age" name="age" step="1" min="0" max="120" placeholder="e.g. 45">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="gender" name="gender">
+                        <option value="0">Female</option>
+                        <option value="1">Male</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>BMI (kg/m²)</label>
+                    <input type="number" id="bmi" name="bmi" step="0.1" min="10" max="70" placeholder="e.g. 24.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- Vital Signs -->
+        <div class="section-card">
+            <h3>💓 Vital Signs</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Systolic BP (mmHg)</label>
+                    <input type="number" id="systolic_bp" name="systolic_bp" step="1" min="60" max="300" placeholder="e.g. 120">
+                </div>
+                <div class="form-group">
+                    <label>Diastolic BP (mmHg)</label>
+                    <input type="number" id="diastolic_bp" name="diastolic_bp" step="1" min="40" max="200" placeholder="e.g. 80">
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Tests -->
+        <div class="section-card">
+            <h3>🩸 Blood Tests</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Hemoglobin — HGB (g/dL)</label>
+                    <input type="number" id="hgb" name="hgb" step="0.1" min="0" placeholder="e.g. 14.0">
+                </div>
+                <div class="form-group"><label>RBC Count (×10⁶/µL)</label>
+                    <input type="number" id="rbc_count" name="rbc_count" step="0.01" min="0" placeholder="e.g. 4.8">
+                </div>
+                <div class="form-group"><label>Hematocrit — HCT (%)</label>
+                    <input type="number" id="hct" name="hct" step="0.1" min="0" placeholder="e.g. 42.0">
+                </div>
+                <div class="form-group"><label>MCV (fL)</label>
+                    <input type="number" id="mcv" name="mcv" step="0.1" min="0" placeholder="e.g. 88.0">
+                </div>
+                <div class="form-group"><label>MCH (pg)</label>
+                    <input type="number" id="mch" name="mch" step="0.1" min="0" placeholder="e.g. 29.0">
+                </div>
+                <div class="form-group"><label>MCHC (g/dL)</label>
+                    <input type="number" id="mchc" name="mchc" step="0.1" min="0" placeholder="e.g. 33.0">
+                </div>
+                <div class="form-group"><label>WBC (×10³/µL)</label>
+                    <input type="number" id="wbc" name="wbc" step="0.1" min="0" placeholder="e.g. 6.5">
+                </div>
+                <div class="form-group"><label>Platelets — PLT (×10³/µL)</label>
+                    <input type="number" id="plt" name="plt" step="1" min="0" placeholder="e.g. 250">
+                </div>
+                <div class="form-group"><label>Ferritin (ng/mL)</label>
+                    <input type="number" id="ferritin" name="ferritin" step="0.1" min="0" placeholder="e.g. 80.0">
+                </div>
+                <div class="form-group"><label>TIBC (µg/dL)</label>
+                    <input type="number" id="tibc" name="tibc" step="0.1" min="0" placeholder="e.g. 300.0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Kidney Function -->
+        <div class="section-card">
+            <h3>🧪 Kidney Function</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Serum Creatinine — SC (mg/dL)</label>
+                    <input type="number" id="sc" name="sc" step="0.01" min="0" placeholder="e.g. 0.9">
+                </div>
+                <div class="form-group"><label>eGFR (mL/min/1.73m²)</label>
+                    <input type="number" id="egfr" name="egfr" step="0.1" min="0" placeholder="e.g. 90.0">
+                </div>
+                <div class="form-group"><label>Blood Urea — BU (mg/dL)</label>
+                    <input type="number" id="bu" name="bu" step="0.1" min="0" placeholder="e.g. 14.0">
+                </div>
+                <div class="form-group"><label>Sodium — SOD (mEq/L)</label>
+                    <input type="number" id="sod" name="sod" step="0.1" min="0" placeholder="e.g. 140.0">
+                </div>
+                <div class="form-group"><label>Potassium — POT (mEq/L)</label>
+                    <input type="number" id="pot" name="pot" step="0.1" min="0" placeholder="e.g. 4.0">
+                </div>
+                <div class="form-group"><label>Calcium (mg/dL)</label>
+                    <input type="number" id="calcium" name="calcium" step="0.1" min="0" placeholder="e.g. 9.5">
+                </div>
+                <div class="form-group"><label>Phosphate (mg/dL)</label>
+                    <input type="number" id="phosphate" name="phosphate" step="0.1" min="0" placeholder="e.g. 3.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- Urine Tests -->
+        <div class="section-card">
+            <h3>🔬 Urine Tests</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Specific Gravity — SG</label>
+                    <input type="number" id="sg" name="sg" step="0.001" min="1.000" max="1.040" placeholder="e.g. 1.020">
+                </div>
+                <div class="form-group"><label>Albumin — AL (g/dL)</label>
+                    <input type="number" id="al" name="al" step="0.1" min="0" placeholder="e.g. 4.0">
+                </div>
+                <div class="form-group"><label>Sugar — SU (mg/dL)</label>
+                    <input type="number" id="su" name="su" step="0.1" min="0" placeholder="e.g. 0.0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Liver Function -->
+        <div class="section-card">
+            <h3>🫀 Liver Function</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>ALT (U/L)</label>
+                    <input type="number" id="alt" name="alt" step="0.1" min="0" placeholder="e.g. 25.0">
+                </div>
+                <div class="form-group"><label>AST (U/L)</label>
+                    <input type="number" id="ast" name="ast" step="0.1" min="0" placeholder="e.g. 22.0">
+                </div>
+                <div class="form-group"><label>GGT (U/L)</label>
+                    <input type="number" id="ggt" name="ggt" step="0.1" min="0" placeholder="e.g. 20.0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Metabolic Panel -->
+        <div class="section-card">
+            <h3>💊 Metabolic Panel</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Total Cholesterol (mg/dL)</label>
+                    <input type="number" id="cholesterol" name="cholesterol" step="0.1" min="0" placeholder="e.g. 190.0">
+                </div>
+                <div class="form-group"><label>LDL (mg/dL)</label>
+                    <input type="number" id="ldl" name="ldl" step="0.1" min="0" placeholder="e.g. 110.0">
+                </div>
+                <div class="form-group"><label>HDL (mg/dL)</label>
+                    <input type="number" id="hdl" name="hdl" step="0.1" min="0" placeholder="e.g. 55.0">
+                </div>
+                <div class="form-group"><label>Triglycerides (mg/dL)</label>
+                    <input type="number" id="triglycerides" name="triglycerides" step="0.1" min="0" placeholder="e.g. 120.0">
+                </div>
+                <div class="form-group"><label>Blood Glucose (mg/dL)</label>
+                    <input type="number" id="glucose" name="glucose" step="0.1" min="0" placeholder="e.g. 95.0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Markers -->
+        <div class="section-card">
+            <h3>🧬 Other Markers</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>CRP (mg/L)</label>
+                    <input type="number" id="crp" name="crp" step="0.1" min="0" placeholder="e.g. 1.5">
+                </div>
+                <div class="form-group"><label>Aldosterone (pg/mL)</label>
+                    <input type="number" id="aldosterone" name="aldosterone" step="0.1" min="0" placeholder="e.g. 120.0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Lifestyle -->
+        <div class="section-card">
+            <h3>🚬 Lifestyle Factors</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Smoking Status</label>
+                    <select id="smoking_status" name="smoking_status">
+                        <option value="0">Current Smoker</option>
+                        <option value="1">Former Smoker</option>
+                        <option value="2" selected>Never Smoked</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Physical Activity Level</label>
+                    <select id="physical_activity_level" name="physical_activity_level">
+                        <option value="0">High</option>
+                        <option value="1">Low</option>
+                        <option value="2">Moderate</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History -->
+        <div class="section-card">
+            <h3>📝 Medical History</h3>
+            <div class="form-group">
+                <label>Past Medical History (RAG Context)</label>
+                <textarea id="medical_history" name="medical_history"
+                    placeholder="E.g., Diagnosed with hypertension in 2021. Smoker for 10 years. Family history of diabetes."></textarea>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="submit-wrap">
+            <button type="submit" class="submit-btn" id="submitBtn">
+                🔬 Analyse &amp; Predict Diseases
+            </button>
+            <div class="loading-indicator" id="loading">
+                ⏳ AI is analysing clinical data<span class="dots"></span>
+            </div>
+        </div>
+
+    </form>
+
+    <script>
+        /* ---- Upload Report ---- */
+        function uploadReport() {
+            const fileInput = document.getElementById("reportFile");
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert("Please select a file first!");
+                return;
+            }
+            const btn = document.querySelector('.extract-btn');
+            btn.textContent = '⏳ Extracting…'; btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            fetch("/upload-report", { method: "POST", body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.extracted_values) {
+                        let count = 0;
+                        for (let key in data.extracted_values) {
+                            const el = document.getElementById(key);
+                            if (el) { el.value = data.extracted_values[key]; count++; }
+                        }
+                        alert(`✅ ${count} fields extracted successfully!`);
+                    } else {
+                        alert("Error: " + (data.error || "Failed to extract values"));
+                    }
+                })
+                .catch(() => alert("Failed to connect to server."))
+                .finally(() => { btn.textContent = '⚡ Extract Values'; btn.disabled = false; });
+        }
+
+        /* ---- Submit Prediction ---- */
+        document.getElementById('predictionForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+
+            const formData = new FormData(e.target);
+            const clinical_values = {};
+            for (let [key, value] of formData.entries()) {
+                if (key !== 'medical_history') {
+                    const parsed = parseFloat(value);
+                    clinical_values[key] = isNaN(parsed) ? 0 : parsed;
+                }
+            }
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        clinical_values,
+                        medical_history: formData.get('medical_history') || ''
+                    })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('result', JSON.stringify(data));
+                    window.location.href = '/result';
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                    submitBtn.disabled = false; loading.style.display = 'none';
+                }
+            } catch {
+                alert('Failed to connect to server.');
+                submitBtn.disabled = false; loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

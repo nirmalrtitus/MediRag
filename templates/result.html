@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediRAG — Prediction Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --blue: #0a84ff;
+            --blue-dark: #0055cc;
+            --navy: #040f2e;
+            --glass: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.11);
+            --text: #e8eaf6;
+            --muted: rgba(232, 234, 246, 0.55);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --radius: 14px;
+            --red: #ff4757;
+            --green: #2ed573;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at 20% 10%, #0d2b6b 0%, #040f2e 55%, #071428 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* NAV */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            background: rgba(4, 15, 46, 0.7);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo span {
+            color: var(--blue);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .nav-btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .nav-btn-ghost:hover {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        .nav-btn-solid {
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: #fff;
+        }
+
+        .nav-btn-solid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(10, 132, 255, 0.4);
+        }
+
+        /* DECORATIVE ORBS */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 500px;
+            height: 500px;
+            background: #0a84ff;
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb2 {
+            width: 350px;
+            height: 350px;
+            background: #7048e8;
+            bottom: 50px;
+            right: -100px;
+        }
+
+        /* CONTENT WRAPPER */
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* DISCLAIMER */
+        .disclaimer {
+            background: rgba(255, 187, 51, 0.1);
+            border: 1px solid rgba(255, 187, 51, 0.3);
+            border-radius: var(--radius);
+            padding: 16px 22px;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            font-size: 0.88em;
+        }
+
+        .disclaimer .icon {
+            font-size: 1.4em;
+            flex-shrink: 0;
+        }
+
+        .disclaimer p {
+            color: rgba(255, 218, 100, 0.85);
+            line-height: 1.6;
+        }
+
+        /* SECTION HEADINGS */
+        .section-title {
+            font-size: 1.05em;
+            font-weight: 700;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(10, 132, 255, 0.35), transparent);
+        }
+
+        /* DISEASE RISK CARDS */
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .risk-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 18px;
+            text-align: center;
+            backdrop-filter: blur(14px);
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .risk-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .risk-card.high::before {
+            background: var(--red);
+        }
+
+        .risk-card.low::before {
+            background: var(--green);
+        }
+
+        .risk-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(10, 132, 255, 0.3);
+        }
+
+        .risk-card .icon {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .risk-card h4 {
+            font-size: 0.82em;
+            color: var(--muted);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-high {
+            background: rgba(255, 71, 87, 0.18);
+            color: #ff6b7a;
+            border: 1px solid rgba(255, 71, 87, 0.35);
+        }
+
+        .badge-low {
+            background: rgba(46, 213, 115, 0.15);
+            color: #5dde8a;
+            border: 1px solid rgba(46, 213, 115, 0.35);
+        }
+
+        /* GLASS SECTION */
+        .glass-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 28px 32px;
+            backdrop-filter: blur(14px);
+            margin-bottom: 24px;
+        }
+
+        /* RISK OVERVIEW CHART */
+        .chart-wrap {
+            height: 260px;
+            position: relative;
+        }
+
+        /* XAI GRID */
+        .xai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 4px;
+        }
+
+        .xai-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .xai-card h5 {
+            font-size: 0.82em;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .xai-card h5 .mini-badge {
+            font-size: 0.8em;
+            padding: 2px 9px;
+            border-radius: 12px;
+        }
+
+        .xai-chart-wrap {
+            height: 165px;
+        }
+
+        /* AI EXPLANATION */
+        .explanation-box {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 22px;
+            line-height: 1.9;
+            color: var(--text);
+            white-space: pre-wrap;
+            font-size: 0.92em;
+            margin-top: 4px;
+            border-left: 3px solid var(--blue);
+        }
+
+        /* SHAP GALLERY */
+        .shap-toggle {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 9px 20px;
+            border-radius: 50px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shap-toggle:hover {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        .shap-gallery {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .shap-gallery.open {
+            display: grid;
+        }
+
+        .shap-img-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .shap-img-card p {
+            padding: 10px;
+            text-align: center;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--blue);
+            background: rgba(10, 132, 255, 0.07);
+        }
+
+        .shap-img-card img {
+            width: 100%;
+            display: block;
+        }
+
+        /* RECOMMENDATIONS */
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .rec-item {
+            background: rgba(10, 132, 255, 0.07);
+            border: 1px solid rgba(10, 132, 255, 0.18);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .rec-item h5 {
+            color: var(--blue);
+            font-size: 0.9em;
+            margin-bottom: 6px;
+        }
+
+        .rec-item p {
+            color: var(--muted);
+            font-size: 0.87em;
+            line-height: 1.7;
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .act-btn {
+            padding: 13px 32px;
+            border-radius: 50px;
+            font-size: 0.92em;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .act-primary {
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.35);
+        }
+
+        .act-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(10, 132, 255, 0.5);
+        }
+
+        .act-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .act-ghost:hover {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        /* LOADING */
+        .loading-msg {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        @media(max-width:600px) {
+            nav {
+                padding: 14px 18px;
+            }
+
+            .page {
+                padding: 28px 14px 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">Medi<span>RAG</span></div>
+        <div class="nav-actions">
+            <a href="/predict-page" class="nav-btn nav-btn-ghost">🔄 New Prediction</a>
+            <button onclick="window.print()" class="nav-btn nav-btn-ghost">🖨️ Print</button>
+            <a href="/" class="nav-btn nav-btn-solid">🏠 Home</a>
+        </div>
+    </nav>
+
+    <div class="page">
+
+        <!-- LOADING -->
+        <div id="loadingMsg" class="loading-msg">⏳ Loading your results…</div>
+
+        <div id="results" style="display:none;">
+
+            <!-- DISCLAIMER -->
+            <div class="disclaimer">
+                <div class="icon">⚠️</div>
+                <p><strong>Medical Disclaimer:</strong> This AI analysis is for informational purposes only and does NOT
+                    replace professional medical advice. Please consult a qualified healthcare provider for proper
+                    diagnosis and treatment.</p>
+            </div>
+
+            <!-- DISEASE RISK CARDS -->
+            <div class="section-title">📊 Disease Risk Assessment</div>
+            <div class="risk-grid" id="riskGrid"></div>
+
+            <!-- RISK OVERVIEW CHART -->
+            <div class="glass-section">
+                <div class="section-title">📈 Risk Overview</div>
+                <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+            </div>
+
+            <!-- XAI -->
+            <div class="glass-section">
+                <div class="section-title">🔍 Key Contributing Factors <span
+                        style="font-size:0.75em;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(Explainable
+                        AI — SHAP)</span></div>
+                <p style="color:var(--muted);font-size:0.88em;margin-bottom:18px;">
+                    <span style="color:#ff6b7a;">■ Red bars</span> increase risk &nbsp;·&nbsp; <span
+                        style="color:#5d9fff;">■ Blue bars</span> decrease risk
+                </p>
+                <div class="xai-grid" id="xaiGrid"></div>
+            </div>
+
+            <!-- AI EXPLANATION -->
+            <div class="glass-section">
+                <div class="section-title">🤖 AI Medical Insight</div>
+                <div class="explanation-box" id="aiExplanation"></div>
+            </div>
+
+            <!-- SHAP SUMMARY IMAGES -->
+            <div class="glass-section">
+                <div class="section-title">📊 SHAP Population Analysis</div>
+                <button class="shap-toggle" onclick="toggleShap(this)">▼ Show Global SHAP Summary Images</button>
+                <div class="shap-gallery" id="shapGallery"></div>
+            </div>
+
+            <!-- RECOMMENDATIONS -->
+            <div class="glass-section">
+                <div class="section-title">💡 Personalised Recommendations</div>
+                <div class="rec-list" id="recList"></div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="actions">
+                <a href="/predict-page" class="act-btn act-primary">🔄 New Prediction</a>
+                <button onclick="window.print()" class="act-btn act-ghost">🖨️ Print Results</button>
+                <a href="/" class="act-btn act-ghost">🏠 Back to Home</a>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const DISEASE_NAMES = { CKD: 'Chronic Kidney Disease', ANEMIA: 'Anemia', HYPERTENSION: 'Hypertension', NAFLD: 'Non-Alcoholic Fatty Liver Disease', DIABETES: 'Type 2 Diabetes' };
+        const DISEASE_ICONS = { CKD: '🫘', ANEMIA: '🩸', HYPERTENSION: '💓', NAFLD: '🫀', DIABETES: '🍬' };
+        const FEAT_LABELS = {
+            age: 'Age', gender: 'Gender', bmi: 'BMI', systolic_bp: 'Systolic BP', diastolic_bp: 'Diastolic BP',
+            hgb: 'Hemoglobin', rbc_count: 'RBC Count', hct: 'Hematocrit', mcv: 'MCV', mch: 'MCH', mchc: 'MCHC',
+            wbc: 'WBC', plt: 'Platelets', ferritin: 'Ferritin', tibc: 'TIBC',
+            sc: 'Serum Creatinine', egfr: 'eGFR', bu: 'Blood Urea', sod: 'Sodium', pot: 'Potassium',
+            calcium: 'Calcium', phosphate: 'Phosphate', sg: 'Urine SG', al: 'Albumin', su: 'Urine Sugar',
+            alt: 'ALT', ast: 'AST', ggt: 'GGT', cholesterol: 'Cholesterol', ldl: 'LDL', hdl: 'HDL',
+            triglycerides: 'Triglycerides', glucose: 'Glucose', crp: 'CRP', aldosterone: 'Aldosterone',
+            smoking_status: 'Smoking', physical_activity_level: 'Activity Level'
+        };
+
+        /* Load from localStorage */
+        const raw = localStorage.getItem('result');
+        if (!raw) {
+            document.getElementById('loadingMsg').innerHTML = `<div>❌ No results found.</div><div style="margin-top:16px"><a href="/predict-page" class="act-btn act-primary">Start Prediction</a></div>`;
+        } else {
+            try { displayResults(JSON.parse(raw)); }
+            catch (e) { document.getElementById('loadingMsg').innerHTML = `<div>❌ Error: ${e.message}</div>`; }
+        }
+
+        function displayResults(result) {
+            document.getElementById('loadingMsg').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+
+            const preds = result.predictions;
+            const shapF = result.shap_features || {};
+
+            /* -- Risk Cards -- */
+            const grid = document.getElementById('riskGrid');
+            const DORDER = ['CKD', 'ANEMIA', 'HYPERTENSION', 'NAFLD', 'DIABETES'];
+            let cLabels = [], cData = [], cColors = [];
+
+            for (let d of DORDER) {
+                if (!preds[d]) continue;
+                const risk = preds[d];
+                const isHigh = risk === 'High Risk';
+                const card = document.createElement('div');
+                card.className = `risk-card ${isHigh ? 'high' : 'low'}`;
+                card.innerHTML = `
+            <div class="icon">${DISEASE_ICONS[d] || '🏥'}</div>
+            <h4>${DISEASE_NAMES[d] || d}</h4>
+            <div class="risk-badge ${isHigh ? 'badge-high' : 'badge-low'}">${risk}</div>`;
+                grid.appendChild(card);
+
+                cLabels.push(DISEASE_NAMES[d] || d);
+                cData.push(isHigh ? 2 : 1);
+                cColors.push(isHigh ? 'rgba(255,71,87,0.7)' : 'rgba(46,213,115,0.65)');
+            }
+
+            /* -- Risk Chart -- */
+            new Chart(document.getElementById('riskChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: cLabels, datasets: [{ data: cData, backgroundColor: cColors, borderRadius: 8, borderWidth: 0 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw === 2 ? 'High Risk' : 'Low Risk' } } },
+                    scales: {
+                        y: {
+                            beginAtZero: true, max: 2.5, ticks: {
+                                stepSize: 1, color: 'rgba(200,210,255,0.5)',
+                                callback: v => v === 1 ? 'Low Risk' : v === 2 ? 'High Risk' : ''
+                            },
+                            grid: { color: 'rgba(255,255,255,0.06)' }
+                        },
+                        x: { ticks: { color: 'rgba(200,210,255,0.7)', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            /* -- XAI -- */
+            const xaiGrid = document.getElementById('xaiGrid');
+            for (let d of DORDER) {
+                const feats = shapF[d]; if (!feats || !feats.length) continue;
+                const risk = preds[d]; const isHigh = risk === 'High Risk';
+                const card = document.createElement('div'); card.className = 'xai-card';
+                const cid = `xai_${d}`;
+                card.innerHTML = `
+            <h5>${DISEASE_ICONS[d]} ${DISEASE_NAMES[d] || d}
+                <span class="mini-badge ${isHigh ? 'badge-high' : 'badge-low'}">${risk}</span>
+            </h5>
+            <div class="xai-chart-wrap"><canvas id="${cid}"></canvas></div>`;
+                xaiGrid.appendChild(card);
+
+                const labels = feats.map(f => FEAT_LABELS[f.feature] || f.feature.replace(/_/g, ' '));
+                const vals = feats.map(f => f.shap_value);
+                const colors = vals.map(v => v >= 0 ? 'rgba(255,100,100,0.72)' : 'rgba(90,160,255,0.72)');
+
+                new Chart(document.getElementById(cid).getContext('2d'), {
+                    type: 'bar',
+                    data: { labels, datasets: [{ data: vals, backgroundColor: colors, borderRadius: 4, borderWidth: 0 }] },
+                    options: {
+                        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }, tooltip: {
+                                callbacks: { label: c => `SHAP: ${c.raw.toFixed(4)}  ${c.raw >= 0 ? '↑ increases' : '↓ decreases'} risk` }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'SHAP value', color: 'rgba(200,210,255,0.4)', font: { size: 9 } },
+                                ticks: { color: 'rgba(200,210,255,0.5)', font: { size: 9 } },
+                                grid: { color: 'rgba(255,255,255,0.05)' }
+                            },
+                            y: { ticks: { color: 'rgba(200,210,255,0.75)', font: { size: 10 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            /* -- AI Explanation -- */
+            document.getElementById('aiExplanation').innerText = result.explanation || 'No explanation available.';
+
+            /* -- SHAP Gallery -- */
+            const gallery = document.getElementById('shapGallery');
+            for (let d of DORDER) {
+                if (!preds[d]) continue;
+                const c = document.createElement('div'); c.className = 'shap-img-card';
+                c.innerHTML = `<p>${DISEASE_NAMES[d]} — SHAP Summary</p>
+            <img src="/explainability/${d}_shap_summary.png" alt="${d}"
+                 onerror="this.parentElement.style.display='none'">`;
+                gallery.appendChild(c);
+            }
+
+            /* -- Recommendations -- */
+            buildRecs(preds);
+        }
+
+        function buildRecs(preds) {
+            const list = document.getElementById('recList');
+            const recs = [{ title: '🏥 Consult Healthcare Provider', text: 'Schedule an appointment with your doctor to discuss these results and get a comprehensive medical evaluation.' }];
+            if (preds.CKD === 'High Risk') recs.push({ title: '🫘 Kidney Health', text: 'Monitor kidney function regularly, stay hydrated, limit salt intake, and avoid nephrotoxic medications. Consider consulting a nephrologist.' });
+            if (preds.ANEMIA === 'High Risk') recs.push({ title: '🩸 Anemia Management', text: 'Increase iron-rich foods (spinach, red meat, beans), consider iron supplements after consulting your doctor, and get regular blood tests.' });
+            if (preds.HYPERTENSION === 'High Risk') recs.push({ title: '💓 Blood Pressure Control', text: 'Reduce sodium intake, exercise 30 min/day, manage stress, limit alcohol, and monitor blood pressure daily.' });
+            if (preds.NAFLD === 'High Risk') recs.push({ title: '🫀 Liver Health', text: 'Maintain healthy weight, avoid alcohol, reduce saturated fats and refined sugars, and exercise regularly.' });
+            if (preds.DIABETES === 'High Risk') recs.push({ title: '🍬 Diabetes Prevention', text: 'Monitor blood glucose regularly, limit sugar and refined carbs, exercise daily, and maintain a healthy weight.' });
+            recs.push({ title: '🏃 Lifestyle', text: 'Eat a balanced diet, exercise 150+ min/week, get 7-9 hrs sleep, and manage stress effectively.' });
+            recs.push({ title: '📅 Regular Monitoring', text: 'Schedule regular checkups, track vital signs, and follow up on all abnormal test results.' });
+            recs.forEach(r => {
+                const el = document.createElement('div'); el.className = 'rec-item';
+                el.innerHTML = `<h5>${r.title}</h5><p>${r.text}</p>`; list.appendChild(el);
+            });
+        }
+
+        function toggleShap(btn) {
+            const g = document.getElementById('shapGallery');
+            g.classList.toggle('open');
+            btn.textContent = g.classList.contains('open') ? '▲ Hide SHAP Summary Images' : '▼ Show Global SHAP Summary Images';
+        }
+    </script>
+</body>
+
+</html>

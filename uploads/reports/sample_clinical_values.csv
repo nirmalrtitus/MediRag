@@ -1,0 +1,2 @@
+age,gender,bmi,systolic_bp,diastolic_bp,hgb,rbc_count,hct,mcv,mch,mchc,wbc,plt,ferritin,tibc,sc,egfr,bu,sod,pot,calcium,phosphate,sg,al,su,alt,ast,ggt,cholesterol,ldl,hdl,triglycerides,glucose,crp,aldosterone,smoking_status,physical_activity_level
+45,1,28.5,150,95,9.8,3.9,32,78,24,30,9000,220000,12,480,1.1,72,32,134,4.6,8.4,4.9,1.02,3.2,6.8,58,52,78,240,160,38,210,168,9.2,26,1,0

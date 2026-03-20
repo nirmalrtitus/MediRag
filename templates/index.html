@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MediRAG – Disease Prediction</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 6px;
+        }
+
+        button {
+            padding: 12px;
+            width: 100%;
+            background: #3498db;
+            color: white;
+            border: none;
+        }
+
+        pre {
+            background: #eef2f7;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h2>MediRAG – Explainable Multi-Disease Prediction</h2>
+
+        <div class="section">
+            <h3>Clinical Values</h3>
+
+            <script>
+                const fields = [
+                    "age", "gender", "bmi", "systolic_bp", "diastolic_bp", "hgb", "rbc_count", "hct",
+                    "mcv", "mch", "mchc", "wbc", "plt", "ferritin", "tibc", "sc", "egfr", "bu", "sod", "pot",
+                    "calcium", "phosphate", "sg", "al", "su", "alt", "ast", "ggt", "cholesterol", "ldl",
+                    "hdl", "triglycerides", "glucose", "crp", "aldosterone",
+                    "smoking_status", "physical_activity_level"
+                ];
+
+                document.write(fields.map(f =>
+                    `<label>${f.replace(/_/g, " ").toUpperCase()}</label>
+<input type="number" id="${f}" step="any">`
+                ).join(""));
+            </script>
+
+        </div>
+
+        <div class="section">
+            <h3>Past Medical History (RAG Context)</h3>
+            <textarea id="medical_history" rows="5"
+                placeholder="Eg: Diagnosed with hypertension in 2021. Smoker. Family history of diabetes."></textarea>
+        </div>
+
+        <button onclick="predict()">Predict Diseases</button>
+
+        <div class="section">
+            <h3>Prediction Results</h3>
+            <pre id="output">Results will appear here...</pre>
+        </div>
+
+    </div>
+
+    <script>
+        function predict() {
+            const clinical_values = {};
+            fields.forEach(f => {
+                clinical_values[f] = Number(document.getElementById(f).value) || 0;
+            });
+
+            fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    clinical_values: clinical_values,
+                    medical_history: document.getElementById("medical_history").value
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    let out = "Disease Predictions:\n";
+                    for (let d in data.predictions) {
+                        out += `${d}: ${data.predictions[d]}\n`;
+                    }
+                    out += "\n\nExplainable Insight:\n" + data.explanation;
+                    document.getElementById("output").innerText = out;
+                })
+                .catch(err => {
+                    document.getElementById("output").innerText =
+                        "Backend error – check Flask console";
+                    console.error(err);
+                });
+        }
+    </script>
+
+</body>
+
+</html>
